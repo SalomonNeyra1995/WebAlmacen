@@ -1,0 +1,51 @@
+﻿ 
+
+<div>
+    <h2>Ingreso de Productos</h2>
+    <label>Nombre:</label>
+    <input type="text" id="txtNombre" />
+
+    <label>Categoría:</label>
+    <input type="text" id="txtCategoria" />
+
+    <label>Cantidad:</label>
+    <input type="number" id="txtCantidad" />
+
+    <label>Precio:</label>
+    <input type="number" step="0.01" id="txtPrecio" />
+
+    <button onclick="ingresarProducto()">Guardar Producto</button>
+
+    <div id="mensajeResultado" style="margin-top: 10px;"></div>
+</div>
+
+
+<script>
+
+    function ingresarProducto() {
+        var sParam = {
+            Nombre: $('#txtNombre').val(),
+            Categoria: $('#txtCategoria').val(),
+            Cantidad: parseInt($('#txtCantidad').val()),
+            Precio: parseFloat($('#txtPrecio').val())
+        };
+
+        fn_util_AjaxWM_Obj(VG_RUTA_SERVIDOR + 'Home/IngresarProducto', sParam, function (result) {
+            console.log("Respuesta del servidor:", result); // ✅ Aquí sí está definido
+            try {
+                if (result.iResultado === 1) {
+                    alert(result.mensaje);  // éxito
+                    // Opcional: limpiar formulario
+                    $('#txtNombre').val('');
+                    $('#txtCategoria').val('');
+                    $('#txtCantidad').val('');
+                    $('#txtPrecio').val('');
+                } else {
+                    alert('Error: ' + (result.mensaje || 'Error inesperado'));
+                }
+            } catch (e) {
+                alert('Error inesperado al procesar la respuesta.');
+            }
+        });
+    }
+</script>

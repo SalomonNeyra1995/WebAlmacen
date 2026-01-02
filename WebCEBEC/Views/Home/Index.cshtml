@@ -1,0 +1,358 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+ 
+     
+}
+
+<script>
+ var sNombreUsuario = @Html.Raw(Json.Encode(Session["UsuarioLogueado"] ?? "Invitado"));
+    console.log("Valor recibido desde backend:", sNombreUsuario);
+
+var idRol = @Html.Raw(Json.Encode(Session["IdRol"] ?? 0));
+console.log("Valor IdRol recibido desde backend:", idRol);
+
+
+</script>
+<html>
+<style>
+    /* Estilo general del modal */
+    .modal-custom {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    /* Contenido del modal */
+    .modal-content-custom {
+        background-color: #fff;
+        margin: 15% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* Botón de cierre */
+    .close-custom {
+        color: #aaa;
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+        .close-custom:hover {
+            color: red;
+        }
+
+</style>
+<head>
+    @*<title>Afectaciones Masivas</title>*@
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <link href="~/Content/css/TabsSolicitud.css" rel="stylesheet" />
+
+
+</head>
+<body>
+    <input type="hidden" id="hdNombreUsuario" value="Florentina">
+    <input type="hidden" id="hddMessage">
+    <div id="dvLineaSuperior"></div>
+
+    <!-- ***************************
+    ** CABECERA
+    ********************************-->
+
+    <div id="dvCabeceraCont">
+        <div id="btnCabMenu" class="cssCabBtnMenu">
+            <img src="~/Content/Imagenes/ico-menu.png">
+        </div>
+        <div class="cssCabTitulo">
+            @*<div class="titulo">Afectaciones Masivas</div>*@
+            <div class="subtitulo">Detalle Reporte</div>
+        </div>
+
+        <div class="cssCabSalir">
+            <div id="dvCerrar">
+                <img src="~/Content/Imagenes/ico-exit.png" width="11">
+                Cerrar
+            </div>
+        </div>
+
+    </div>
+    <script>
+        document.getElementById("dvCerrar").addEventListener("click", function () {
+            window.location.href = "/Home/Login"; // Cambia esto por la URL de destino
+        });
+    </script>
+
+    <!-- Modal para alerta de stock bajo -->
+    <!-- Modal de Alerta de Stock Mejorado -->
+    <div id="miModalStock" class="modal-custom">
+        <div class="modal-content-custom">
+            <span class="close-custom" onclick="cerrarModalStock()">&times;</span>
+            <h4 class="modal-title-custom">⚠ Producto con Stock Bajo</h4>
+            <p id="mensajeModalStock" class="modal-message-custom"></p>
+            <button class="modal-button-custom" onclick="cerrarModalStock()">Aceptar</button>
+        </div>
+    </div>
+
+    <style>
+        /* Fondo del modal */
+        .modal-custom {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        /* Contenido del modal */
+        .modal-content-custom {
+            background: #fff;
+            color: #333;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            animation: slideDown 0.4s ease;
+        }
+
+        /* Título del modal */
+        .modal-title-custom {
+            font-size: 22px;
+            font-weight: 600;
+            color: #D9534F;
+            margin-bottom: 15px;
+        }
+
+        /* Mensaje del modal */
+        .modal-message-custom {
+            font-size: 16px;
+            margin-bottom: 25px;
+            color: #444;
+        }
+
+        /* Botón del modal */
+        .modal-button-custom {
+            background-color: #D9534F;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            .modal-button-custom:hover {
+                background-color: #c9302c;
+            }
+
+        /* Botón de cierre */
+        .close-custom {
+            position: absolute;
+            right: 15px;
+            top: 12px;
+            font-size: 22px;
+            color: #999;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+            .close-custom:hover {
+                color: #333;
+            }
+
+        /* Animaciones */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+    <script>
+        function descargarExcel() {
+            window.location.href = '/Home/ExportarProductosAExcel';
+        }
+    </script>
+
+
+    <!-- ***************************
+    ** MENU
+    ********************************-->
+    <!-- Modal Personalizado -->
+    <div id="miModalStock" class="modal-custom">
+        <div class="modal-content-custom">
+            <span class="close-custom" onclick="cerrarModalStock()">&times;</span>
+            <h5 id="tituloModalStock">⚠ Alerta de Stock</h5>
+            <p id="mensajeModalStock"></p>
+            <button onclick="cerrarModalStock()">Cerrar</button>
+        </div>
+    </div>
+
+
+    <div id="dvContenedorMedio">
+        <form method="post" action="/Home/GenerarReportePdf">
+            <button type="submit" class="css-boton css-boton-verde">📄 Exportar PDF</button>
+        </form>
+
+
+
+
+        <div id="dvCuerpoCont" style="height: 802px; margin-left: 150px; width: 1642px; margin-top:  50px; ">
+
+
+
+            <div class="right">
+                <input id="btNuevoAtencion" type="button" class="css-boton css-boton-xs css-boton-verde" onclick="javascript:fn_PuevoProducto();" value="Nuevo">
+            </div>
+
+
+
+            <div class="cssAlignLeft">
+                <main>
+
+                    <section id="content1">
+
+                        <br>
+                        <div id="tbAutonomiaAMP_wrapper" class="dataTables_wrapper no-footer">
+                            <table id="tbl_MantenimientoUsuario" class="display dataTable no-footer" width="100%" role="grid" style="width: 100%;">
+                                <colgroup>
+                                    <col width="15">
+                                    <col width="15">
+                                    <col width="10">
+                                    <col width="14">
+                                    <col width="14">
+                                    <col width="14">
+                                    <col width="14">
+                                    <col width="8">
+                                    <col width="6">
+                                    <col width="5">
+                                    <col width="5">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>ID Producto</th>
+                                        <th>Nombre producto</th>
+                                        <th>stock</th>
+                                        <th>EstadoStock</th>
+                                        <th>PrecioCompra</th>
+                                        <th>PrecioVenta</th>
+                                        <th>Categoria</th>
+                                        <th>CategoriaDescripcion</th>
+                                        <th>TipoProducto</th>
+                                        <th>Modificar</th>
+                                        <th>Eliminar</th>
+
+                                        @* <tr role="row"><th class="sorting_disabled left" rowspan="1" colspan="1" style="width: 0px;">Jerarquía</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Nivel</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Monto Mínimo MN</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Monto Máximo MN</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Monto Mínimo ME</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Monto Máximo ME</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Estado</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Perfiles</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Modificar</th><th class="sorting_disabled center" rowspan="1" colspan="1" style="width: 0px;">Eliminar</th></tr>*@
+                                    </tr>
+
+                                </thead>
+
+                                <!-- Modal Personalizado para Stock Bajo -->
+
+
+
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="~/Content/JsListado/MantenimientoUsuario.js"></script>
+
+
+    <!-- * -->
+    <!-- ***************************
+    ** PIE
+    ********************************-->
+    <div id="dvPie" style="left: 200px; width: 1720px;">
+        <div class="copy">
+            <span class="titulo">Usuario:</span>
+            JorgeMendez
+            &nbsp;&nbsp;
+            <span class="titulo">Oficina:</span>
+            Callao
+            &nbsp;&nbsp;
+            <span class="titulo">Fecha:</span>
+            21/01/2025
+        </div>
+        <div class="info">
+            <div><img src="~/Content/Imagenes/img-ayni.png" width="42"></div>
+        </div>
+    </div>
+    <!-- * -->
+    <!-- Bloqueo -->
+    <div id="dvBloqueo" style="z-index: 9998; display: none;"></div>
+    <div id="dvBloqueoCont" style="z-index: 9999; display: none;">
+        <img src="~/Content/Imagenes/ico_loading (1).gif" width="30"><br>
+        <div id="dvBloqueoMsg">Generando Cuota</div>
+    </div>
+    <!-- * -->
+    <div id="dialog-confirm" title="Confirmación" style="display:none;">
+        <p class="dialog-text"><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span></p>
+    </div>
+
+
+
+    <div id="dialog-form" style="display: none;" class="" title="Datos de cuota y cargos"></div><div id="mdlAlerta" title="Mensaje del Sistema" style="display:none; z-index:0;">
+        <p>
+            <span class="ui-icon ui-icon-circle-check" style="float: left; margin: 12px 12px 20px 0;"></span>
+            <span id="spMensajeAlerta"></span>
+        </p>
+    </div>
+    <form id="frmAction">
+    </form>
+
+
+</body>
+
+
+</html>

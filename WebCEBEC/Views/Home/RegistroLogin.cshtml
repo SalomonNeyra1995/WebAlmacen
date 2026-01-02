@@ -1,0 +1,136 @@
+﻿
+@{
+    ViewBag.Title = "RegistroLogin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+ 
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Almacén Web - Registro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0dcaf0 0%, #0d6efd 100%);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .register-card {
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 420px;
+        }
+
+            .register-card h4 {
+                font-weight: bold;
+                color: #0d6efd;
+                text-align: center;
+            }
+
+        .form-control {
+            border-radius: 12px;
+        }
+
+        .btn-primary, .btn-secondary {
+            border-radius: 12px;
+        }
+
+        #mensaje {
+            font-size: 0.9rem;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <h4 class="mb-4">Registro de Nuevo Usuario</h4>
+
+        <div class="mb-3">
+            <label for="usuario" class="form-label">Usuario</label>
+            <input type="text" id="usuario" class="form-control" placeholder="Ej: admin01" />
+        </div>
+
+        <div class="mb-3">
+            <label for="clave" class="form-label">Contraseña</label>
+            <input type="password" id="clave" class="form-control" placeholder="Mínimo 6 caracteres" />
+        </div>
+
+        <div class="mb-3">
+            <label for="rol" class="form-label">Rol</label>
+            <select id="rol" class="form-control">
+                <option value="Administrador">Administrador</option>
+                <option value="Almacenero">Almacenero</option>
+                <option value="Invitado">Invitado</option>
+            </select>
+        </div>
+
+        <button onclick="registrar()" class="btn btn-primary w-100">Registrar Usuario</button>
+        <div id="mensaje"></div>
+
+        <button onclick="volverLogin()" class="btn btn-secondary w-100 mt-3">Volver al Login</button>
+    </div>
+
+    <script>
+        var VG_RUTA_SERVIDOR = '/';
+
+        function registrar() {
+            const usuario = document.getElementById("usuario").value.trim();
+            const clave = document.getElementById("clave").value.trim();
+            const rol = document.getElementById("rol").value;
+            const mensaje = document.getElementById("mensaje");
+
+            mensaje.innerHTML = "";
+
+            if (!usuario || !clave || !rol) {
+                mensaje.style.color = "red";
+                mensaje.innerHTML = "Todos los campos son obligatorios.";
+                return;
+            }
+
+            const sParam = {
+                Usuario: usuario,
+                Clave: clave,
+                Rol: rol
+            };
+
+          
+                fn_util_AjaxWM_Obj(VG_RUTA_SERVIDOR + 'Home/RegistrarUsuario', sParam, function (result) {
+                if (result && result.mensaje) {
+                    if (result.mensaje.toLowerCase().includes("correctamente")) {
+                        mensaje.style.color = "green";
+                        mensaje.innerHTML = result.mensaje;
+                        setTimeout(() => {
+                            volverLogin();
+                        }, 2000);
+                    } else {
+                        mensaje.style.color = "red";
+                        mensaje.innerHTML = result.mensaje;
+                    }
+                } else {
+                    mensaje.style.color = "red";
+                    mensaje.innerHTML = "Error inesperado al registrar.";
+                }
+            });
+
+        }
+
+        function volverLogin() {
+            window.location.href = VG_RUTA_SERVIDOR + 'Home/Login';
+        }
+    </script>
+</body>
+</html>
